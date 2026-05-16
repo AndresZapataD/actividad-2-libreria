@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Categoria {
+  id          Int     @id @default(autoincrement())
+  nombre      String  @db.VarChar(100)
+  descripcion String?
+  libros      Libro[]
+
+  @@map("categorias")
+}
+
+model Autor {
+  id           Int     @id @default(autoincrement())
+  nombre       String  @db.VarChar(100)
+  apellido     String  @db.VarChar(100)
+  nacionalidad String? @db.VarChar(100)
+  libros       Libro[]
+
+  @@map("autores")
+}
+
+model Libro {
+  id               Int        @id @default(autoincrement())
+  titulo           String     @db.VarChar(200)
+  isbn             String?    @unique @db.VarChar(20)
+  precio           Decimal?   @db.Decimal(10, 2)
+  stock            Int?       @default(0)
+  anio_publicacion Int?
+  autor_id         Int?
+  categoria_id     Int?
+  autor            Autor?     @relation(fields: [autor_id], references: [id], onUpdate: NoAction)
+  categoria        Categoria? @relation(fields: [categoria_id], references: [id], onUpdate: NoAction)
+
+  @@map("libros")
+}
